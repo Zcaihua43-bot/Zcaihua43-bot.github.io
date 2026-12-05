@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hong Kong Culture Trail · HKHM prototype</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+/* ========== 基础 ========== */
+:root{
+  --ink:#15181c;
+  --ink-2:#4a5158;
+  --ink-3:#7b838c;
+  --paper:#f4efe6;
+  --card:#fffdf8;
+  --line:#e2dacb;
+  --red:#c0392b;
+  --red-soft:#f2e0da;
+  --jade:#2b6a5c;
+  --jade-soft:#dfeae5;
+  --gold:#a97b3f;
+  --night:#101319;
+  --radius:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,-apple-system,sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(1200px 600px at 20% -10%, #fbf7ef 0%, transparent 60%),
+    radial-gradient(900px 500px at 100% 110%, #e6ddcc 0%, transparent 55%),
+    #e9e1d3;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:14px;
+  padding:22px;
+}
+.frame-note{
+  font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8b8272;
+  font-weight:500;text-align:center;
+}
+.frame-note b{color:#5d5648;font-weight:700}
+
+/* ========== 手机外壳 ========== */
+.device{
+  width:392px;
+  height:846px;
+  max-height:calc(100vh - 70px);
+  background:var(--paper);
+  border-radius:46px;
+  box-shadow:0 0 0 10px #1a1d20, 0 0 0 11px #3a3f43, 0 34px 70px -18px rgba(21,24,28,.5);
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  position:relative;
+}
+@media (max-width:560px){
+  body{padding:0;gap:0;justify-content:flex-start}
+  .device{width:100%;height:100dvh;max-height:none;border-radius:0;box-shadow:none}
+  .frame-note{display:none}
+}
+
+/* ========== 状态栏 / 顶栏 ========== */
+.statusbar{
+  height:26px;flex:0 0 auto;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:6px 22px 0;font-size:11px;font-weight:700;color:var(--ink);
+  letter-spacing:.02em;
+}
+.statusbar .dots{display:flex;gap:3px;align-items:center}
+.statusbar .dot{width:4px;height:4px;border-radius:50%;background:var(--ink);opacity:.75}
+.statusbar .batt{width:18px;height:9px;border:1px solid var(--ink);border-radius:2px;position:relative;opacity:.8}
+.statusbar .batt::after{content:'';position:absolute;inset:1.5px;right:5px;background:var(--ink);border-radius:1px}
+
+.topbar{
+  flex:0 0 auto;
+  display:flex;align-items:center;gap:10px;
+  padding:6px 18px 10px;
+  min-height:44px;
+}
+.topbar .backbtn{
+  width:32px;height:32px;border-radius:50%;
+  border:1px solid var(--line);background:rgba(255,253,248,.7);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;flex:0 0 auto;color:var(--ink);
+}
+.topbar .backbtn:active{transform:scale(.94)}
+.topbar .tlabel{
+  flex:1;min-width:0;
+  font-size:12px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink-3);font-weight:500;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.flowbtn{
+  flex:0 0 auto;
+  font-size:10px;letter-spacing:.08em;font-weight:700;
+  border:1px dashed #c9bfa9;background:transparent;color:#8a8271;
+  padding:5px 9px;border-radius:999px;cursor:pointer;text-transform:uppercase;
+}
+.flowbtn.on{background:var(--ink);color:#fff;border-style:solid;border-color:var(--ink)}
+
+/* ========== 滚动区 ========== */
+main{
+  flex:1 1 auto;
+  overflow-y:auto;
+  overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  scroll-behavior:smooth;
+}
+main::-webkit-scrollbar{width:0}
+
+.view{padding:0 20px 32px;animation:in .32s cubic-bezier(.2,.8,.2,1) both}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ========== 流程标签 ========== */
+.flow-ribbon{
+  display:none;
+  font-size:9.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;
+  color:#fff;background:var(--red);
+  padding:4px 9px;border-radius:4px;
+  margin:0 0 12px 0;
+  width:fit-content;
+}
+.flowon .flow-ribbon{display:block}
+
+/* ========== 通用组件 ========== */
+.eyebrow{
+  font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--ink-3);font-weight:600;margin:0 0 8px;
+}
+h1{font-family:'Noto Serif SC',serif;font-weight:600;font-size:27px;line-height:1.24;margin:0 0 10px;letter-spacing:-.01em}
+h3{font-size:13px;font-weight:700;margin:0 0 6px;letter-spacing:.01em}
+p{font-size:13.5px;line-height:1.75;color:var(--ink-2);margin:0 0 12px}
+p.lede{font-size:14px;color:#333a41;line-height:1.7}
+.small{font-size:11.5px;color:var(--ink-3);line-height:1.6}
+
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;border:0;border-radius:14px;
+  background:var(--ink);color:#fff;
+  font-family:inherit;font-size:13.5px;font-weight:600;letter-spacing:.02em;
+  padding:15px 18px;cursor:pointer;
+  box-shadow:0 10px 22px -12px rgba(21,24,28,.8);
+}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn.red{background:var(--red);box-shadow:0 10px 22px -12px rgba(192,57,43,.9)}
+.btn.sm{padding:11px 14px;font-size:12.5px;border-radius:11px;width:auto}
+
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:16px;
+  margin-bottom:12px;
+}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.chip{
+  font-size:10.5px;font-weight:500;letter-spacing:.03em;
+  padding:5px 9px;border-radius:999px;
+  background:#efe8db;color:#5a5145;
+  border:1px solid #e3d9c6;
+}
+.chip.jade{background:var(--jade-soft);color:#1f5347;border-color:#cfe2da}
+
+/* 官网链接 */
+.linkrow{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:12px 14px;margin-bottom:10px;
+  text-decoration:none;color:var(--ink);
+}
+.linkrow .lt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.linkrow .lt b{font-size:12px;font-weight:600;line-height:1.35}
+.linkrow .lt span{font-size:10.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.linkrow .arr{flex:0 0 auto;color:#b3a992;font-size:13px}
+
+/* ========== 首页 hero ========== */
+.hero{
+  position:relative;
+  margin:0 -20px 22px;
+  padding:26px 20px 24px;
+  background:var(--night);
+  color:#fff;
+  overflow:hidden;
+}
+.hero .glow{
+  position:absolute;width:210px;height:210px;border-radius:50%;
+  right:-70px;top:-80px;
+  background:radial-gradient(circle, rgba(255,90,60,.5), transparent 65%);
+  filter:blur(6px);
+}
+.hero .glow2{
+  position:absolute;width:160px;height:160px;border-radius:50%;
+  right:20px;bottom:-90px;
+  background:radial-gradient(circle, rgba(43,106,92,.55), transparent 65%);
+  filter:blur(8px);
+}
+.hero .tube{
+  position:absolute;right:-40px;top:34px;width:180px;height:180px;
+  border:2px solid rgba(255,106,77,.45);border-radius:50%;
+  box-shadow:0 0 18px rgba(255,106,77,.55),inset 0 0 18px rgba(255,106,77,.35);
+  opacity:.5;pointer-events:none;
+}
+.hero h1{color:#fff;position:relative;font-size:28px;margin-bottom:12px}
+.hero h1 em{
+  font-style:normal;display:block;font-size:14px;letter-spacing:.24em;
+  color:#e6a08e;margin-top:8px;font-weight:400;
+}
+.hero p{color:#cfc7b8;position:relative;font-size:13px;line-height:1.7;margin-bottom:18px;max-width:290px}
+.hero .btn{position:relative;background:#fff;color:var(--ink);box-shadow:none}
+.hero .eyebrow{color:#b9b1a2}
+.hero .eyebrow,.hero h1,.hero p,.hero .btn{position:relative;z-index:2}
+
+/* ========== 三段流程条 ========== */
+.flowstrip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:24px}
+.flowcell{
+  border-radius:12px;padding:11px 10px;
+  background:#efe7d8;border:1px solid #e4dac7;
+  display:flex;flex-direction:column;gap:4px;
+}
+.flowcell b{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#8a7c62}
+.flowcell span{font-size:11px;line-height:1.45;color:#4d463a}
+
+/* ========== trail 卡片 ========== */
+.trailcard{
+  position:relative;display:block;width:100%;text-align:left;
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px 16px 15px;margin-bottom:12px;cursor:pointer;font-family:inherit;
+  overflow:hidden;
+}
+.trailcard:active{transform:scale(.995)}
+.trailcard .num{
+  font-family:'Noto Serif SC',serif;font-size:11px;letter-spacing:.14em;
+  color:var(--red);font-weight:600;margin-bottom:7px;display:block;
+}
+.trailcard h3{font-family:'Noto Serif SC',serif;font-size:18px;font-weight:600;margin-bottom:4px}
+.trailcard .zh{font-size:11.5px;color:var(--ink-3);letter-spacing:.06em;display:block;margin-bottom:10px}
+.trailcard .meta{display:flex;gap:10px;font-size:11px;color:var(--ink-3)}
+.trailcard .bar{position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--red)}
+.trailcard.locked{opacity:.62}
+.trailcard.locked .bar{background:#c3b9a6}
+.badge-soon{
+  position:absolute;right:14px;top:14px;
+  font-size:9px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;
+  color:#8b8271;border:1px solid #d6cbb6;padding:3px 7px;border-radius:999px;
+}
+.badge-live{
+  position:absolute;right:14px;top:14px;
+  font-size:9px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;
+  color:#1f5347;background:var(--jade-soft);padding:4px 8px;border-radius:999px;
+}
+
+/* ========== 对象列表 ========== */
+.stop{
+  display:flex;gap:13px;align-items:flex-start;
+  width:100%;text-align:left;font-family:inherit;cursor:pointer;
+  background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:13px;margin-bottom:9px;
+}
+.stop .n{
+  flex:0 0 auto;width:28px;height:28px;border-radius:50%;
+  background:var(--ink);color:#fff;font-size:12px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+.stop.done .n{background:var(--jade)}
+.stop .txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.stop .txt b{font-size:13.5px;font-weight:600;line-height:1.35}
+.stop .txt .sub{font-size:11px;color:var(--ink-3)}
+.stop .chev{flex:0 0 auto;align-self:center;color:#bdb3a0;font-size:14px}
+
+/* ========== 进度 ========== */
+.progress{display:flex;align-items:center;gap:10px;margin:0 0 16px}
+.progress .track{flex:1;height:3px;background:#e4dbc9;border-radius:999px;overflow:hidden}
+.progress .fill{height:100%;background:var(--jade);border-radius:999px;transition:width .45s ease}
+.progress .lbl{font-size:10.5px;color:var(--ink-3);font-weight:600;letter-spacing:.04em}
+
+/* ========== 物件页 ========== */
+.art{margin:0 -20px 18px;background:var(--night);position:relative}
+.art svg{display:block;width:100%;height:auto}
+.art .artcap{
+  position:absolute;left:18px;top:12px;
+  font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.5);
+}
+.titlezh{
+  font-family:'Noto Serif SC',serif;font-size:19px;color:#3f464d;
+  letter-spacing:.06em;margin:0 0 14px;
+}
+.caption{font-size:10.5px;color:var(--ink-3);line-height:1.55;margin:-6px 0 14px}
+.notice{margin:0 0 18px;padding:0;list-style:none;counter-reset:nt}
+.notice li{
+  position:relative;padding:11px 0 11px 30px;
+  font-size:12.5px;line-height:1.65;color:var(--ink-2);
+  border-bottom:1px dashed #e6ddcb;
+  counter-increment:nt;
+}
+.notice li:last-child{border-bottom:0}
+.notice li::before{
+  content:counter(nt,decimal-leading-zero);
+  position:absolute;left:0;top:11px;
+  font-size:10px;font-weight:700;color:var(--red);letter-spacing:.04em;
+}
+
+/* 音频条 */
+.audio{
+  display:flex;align-items:center;gap:11px;
+  background:var(--card);border:1px solid var(--line);border-radius:13px;
+  padding:10px 13px;margin-bottom:14px;cursor:pointer;
+}
+.audio .play{
+  flex:0 0 auto;width:30px;height:30px;border-radius:50%;
+  background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;
+  font-size:11px;
+}
+.audio .wave{flex:1;display:flex;align-items:center;gap:2px;height:22px}
+.audio .wave i{flex:1;background:#d8cdb8;border-radius:1px;height:30%;display:block}
+.audio.playing .wave i{animation:w .9s ease-in-out infinite alternate;background:var(--jade)}
+.audio .wave i:nth-child(3n){height:65%}
+.audio .wave i:nth-child(3n+1){height:90%}
+.audio .wave i:nth-child(4n){height:45%}
+@keyframes w{from{transform:scaleY(.4)}to{transform:scaleY(1.15)}}
+.audio .time{font-size:10.5px;color:var(--ink-3);font-variant-numeric:tabular-nums;flex:0 0 auto}
+
+/* Prompt 卡 */
+.prompt{
+  background:#fbf3e4;border:1px solid #eadfc6;border-radius:16px;padding:16px;
+  margin-bottom:16px;
+}
+.prompt .q{font-family:'Noto Serif SC',serif;font-size:15px;line-height:1.55;color:#3c3428;margin-bottom:12px;display:block}
+.prompt textarea{
+  width:100%;min-height:72px;resize:none;
+  border:1px solid #ded0b4;border-radius:11px;background:#fffdf8;
+  padding:11px 12px;font-family:inherit;font-size:12.5px;line-height:1.6;color:var(--ink);
+  margin-bottom:10px;
+}
+.prompt textarea:focus{outline:2px solid rgba(169,123,63,.3);outline-offset:1px}
+.savednote{
+  background:#fffdf8;border-left:3px solid var(--jade);border-radius:0 8px 8px 0;
+  padding:10px 12px;font-size:12.5px;line-height:1.65;color:#33403b;
+}
+.pager{display:flex;gap:9px;margin-top:6px}
+.pager .btn{flex:1}
+
+/* ========== 扫描页 ========== */
+.scanner{
+  position:relative;background:var(--night);border-radius:20px;
+  aspect-ratio:1/1;margin:6px 0 18px;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.scanner .grain{
+  position:absolute;inset:0;
+  background-image:radial-gradient(rgba(255,255,255,.06) 1px, transparent 1px);
+  background-size:3px 3px;
+}
+.corner{position:absolute;width:26px;height:26px;border:2px solid rgba(255,255,255,.75)}
+.corner.tl{top:20px;left:20px;border-right:0;border-bottom:0;border-radius:6px 0 0 0}
+.corner.tr{top:20px;right:20px;border-left:0;border-bottom:0;border-radius:0 6px 0 0}
+.corner.bl{bottom:20px;left:20px;border-right:0;border-top:0;border-radius:0 0 0 6px}
+.corner.br{bottom:20px;right:20px;border-left:0;border-top:0;border-radius:0 0 6px 0}
+.qrbox{
+  width:130px;height:130px;border:2px dashed rgba(255,255,255,.35);border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  color:rgba(255,255,255,.5);font-size:11px;letter-spacing:.08em;text-align:center;line-height:1.6;
+  padding:0 14px;
+}
+.scanline{
+  position:absolute;left:20px;right:20px;height:2px;
+  background:linear-gradient(90deg,transparent,#ff6a4d,transparent);
+  box-shadow:0 0 14px rgba(255,106,77,.9);
+  animation:scan 2.2s ease-in-out infinite;
+}
+@keyframes scan{0%{top:24%}50%{top:74%}100%{top:24%}}
+.result{
+  display:flex;align-items:center;gap:12px;
+  background:var(--card);border:1px solid var(--jade);border-radius:14px;
+  padding:13px;margin-bottom:12px;
+  animation:in .3s ease both;
+}
+.result .tick{
+  flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:var(--jade);
+  color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;
+}
+.result .rt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.result .rt b{font-size:13px}
+.result .rt span{font-size:11px;color:var(--ink-3)}
+.codeform{display:flex;gap:8px;margin-bottom:10px}
+.codeform input{
+  flex:1;min-width:0;border:1px solid var(--line);border-radius:11px;background:#fffdf8;
+  padding:12px;font-family:inherit;font-size:13px;letter-spacing:.12em;text-transform:uppercase;
+}
+.codeform input:focus{outline:2px solid rgba(43,106,92,.3);outline-offset:1px}
+
+/* ========== After 页 ========== */
+.ringwrap{display:flex;align-items:center;gap:16px;margin:4px 0 22px}
+.ring{
+  flex:0 0 auto;width:88px;height:88px;border-radius:50%;
+  background:conic-gradient(var(--jade) var(--p,0%), #e4dbc9 0);
+  display:flex;align-items:center;justify-content:center;
+}
+.ring .inner{
+  width:72px;height:72px;border-radius:50%;background:var(--paper);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+.ring .inner b{font-family:'Noto Serif SC',serif;font-size:22px;line-height:1}
+.ring .inner span{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-top:2px}
+
+.mynotes .note{
+  background:var(--card);border:1px solid var(--line);border-left:3px solid var(--gold);
+  border-radius:0 12px 12px 0;padding:12px 13px;margin-bottom:9px;
+}
+.mynotes .note b{display:block;font-size:11px;color:var(--ink-3);letter-spacing:.06em;margin-bottom:5px;text-transform:uppercase}
+.mynotes .note span{font-size:12.5px;line-height:1.65;color:#3a424a}
+
+.follow{
+  display:flex;align-items:center;gap:12px;
+  background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:13px;margin-bottom:9px;
+}
+.follow .ic{
+  flex:0 0 auto;width:34px;height:34px;border-radius:9px;
+  background:#f0e7d6;display:flex;align-items:center;justify-content:center;font-size:13px;
+}
+.follow .ft{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.follow .ft b{font-size:12.5px;line-height:1.4}
+.follow .ft span{font-size:10.5px;color:var(--ink-3)}
+
+.emailbox{display:flex;gap:8px;margin:10px 0 6px}
+.emailbox input{
+  flex:1;min-width:0;border:1px solid var(--line);border-radius:11px;background:#fffdf8;
+  padding:12px;font-family:inherit;font-size:12.5px;
+}
+.emailbox input:focus{outline:2px solid rgba(21,24,28,.2);outline-offset:1px}
+
+/* ========== 键值行 ========== */
+.kv{display:flex;gap:12px;padding:10px 0;border-bottom:1px dashed #e6ddcb;align-items:flex-start}
+.kv:last-child{border-bottom:0}
+.kv b{flex:0 0 60px;font-size:11px;color:var(--ink-3);letter-spacing:.06em;text-transform:uppercase;padding-top:2px}
+.kv span{flex:1;font-size:12.5px;line-height:1.6;color:var(--ink-2)}
+
+/* ========== Tabbar ========== */
+.tabbar{
+  flex:0 0 auto;
+  display:grid;grid-template-columns:repeat(3,1fr);
+  border-top:1px solid var(--line);
+  background:rgba(255,253,248,.96);
+  backdrop-filter:blur(12px);
+  padding:8px 6px 10px;
+}
+.tabbar button{
+  border:0;background:transparent;font-family:inherit;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:4px 0;color:#a49a86;
+}
+.tabbar button svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button span{font-size:9.5px;letter-spacing:.06em;font-weight:600}
+.tabbar button.active{color:var(--ink)}
+
+/* ========== Toast ========== */
+.toast{
+  position:absolute;left:50%;bottom:104px;transform:translate(-50%,14px);
+  background:rgba(21,24,28,.94);color:#fff;
+  font-size:12px;padding:11px 16px;border-radius:999px;
+  opacity:0;pointer-events:none;transition:.28s ease;white-space:nowrap;max-width:86%;
+  overflow:hidden;text-overflow:ellipsis;
+  z-index:9;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<div class="device" id="device">
+  <div class="statusbar">
+    <span>9:41</span>
+    <span class="dots">
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="batt"></span>
+    </span>
+  </div>
+  <div class="topbar" id="topbar"></div>
+  <main id="view"></main>
+  <nav class="tabbar" id="tabbar"></nav>
+  <div class="toast" id="toast"></div>
+</div>
+
+<div class="frame-note"><b>Group 26</b> · HTMG5104 · Hong Kong Culture Trail</div>
+
+<script>
+/* =========================================================
+   数据：香港文化博物馆「瞧潮香港60+」真实展品
+   https://hk.heritage.museum/en/exhibitions/hkpop60.html
+   ========================================================= */
+var EXPO = {
+  name: 'Hong Kong Pop 60+',
+  zh: '\u77a7\u6f6e\u9999\u6e2f60+',
+  gallery: '1/F Permanent Gallery',
+  url: 'https://hk.heritage.museum/en/exhibitions/hkpop60.html',
+  listing: 'https://hk.heritage.museum/en/exhibitions.html',
+  site: 'https://hk.heritage.museum/en/homepage.html',
+  faq: 'https://hk.heritage.museum/en/others/faqs.html'
+};
+
+var OBJECTS = [
+  {
+    id: 'tv', code: 'HM-01',
+    en: 'Free-standing television set',
+    zh: '\u5ea7\u53f0\u96fb\u8996\u6a5f',
+    date: 'Early 1970s',
+    credit: 'Donated by Wing Lai Yuen Sichuan Noodles',
+    len: '1:10', art: 'tv',
+    story: 'Hong Kong had free-to-air television from 1967, and within a few years the set moved out of the shop window and into the living room. This wood-veneered model dates from that move \u2014 two dials, no remote. Variety shows and serials made the same faces familiar in every district at once: the first audience the city shared.',
+    notice: [
+      'Two dials and no remote. Changing channel was a walk across the room.',
+      'The legs splay outward. It was built as furniture, not as an appliance.',
+      'It came to the museum from a noodle restaurant, not from a collector \u2014 the credit line tells you where it stood.'
+    ],
+    prompt: 'What is the first programme you remember watching at home?'
+  },
+  {
+    id: 'guitar', code: 'HM-02',
+    en: 'Wong Ka-kui\u0027s acoustic guitar',
+    zh: '\u9ec3\u5bb6\u99d2\u7684\u6728\u7d50\u4ed6',
+    date: 'Late 1970s',
+    credit: 'Donated by Mr Steve Wong Ka-keung',
+    len: '1:20', art: 'guitar',
+    story: 'The band boom of the 1970s ran on guitars like this one, decorated the way a schoolbag was. Teenagers formed groups after the Beatles, played other people\u0027s songs, then began writing their own in Cantonese. Wong Ka-kui\u0027s guitar comes from those years, before the band he later led became the sound of a generation.',
+    notice: [
+      'Count the stickers. Each one is a small claim about taste, stuck on by the player.',
+      'Look at the fretboard: the wear sits where a hand actually rested.',
+      'It is a Yamaha \u2014 an imported instrument, at a time when local pop was still learning how to sound like itself.'
+    ],
+    prompt: 'Which song would you have learned first \u2014 and on what?'
+  },
+  {
+    id: 'costume', code: 'HM-03',
+    en: 'Leslie Cheung\u0027s stage costume',
+    zh: '\u5f35\u570b\u69ae\u7684\u821e\u53f0\u670d\u88dd',
+    date: '2000',
+    credit: 'Courtesy of Mr Daffy Tong, care of Mrs Florence Chan',
+    len: '1:05', art: 'costume',
+    story: 'By 2000 a Hong Kong concert was a visual production as much as a musical one: costume, lighting and staging designed to be photographed and replayed. This coat was worn on stage that year. It sits at the edge of the period the exhibition covers \u2014 the moment the performer became an image the audience took home.',
+    notice: [
+      'The train is longer than the coat. It was cut to be read from the back of a hall.',
+      'Red is a stage colour, not a daylight one: it holds up under gels and cameras.',
+      'The credit says \u201ccourtesy of\u201d, not \u201cdonated by\u201d \u2014 this piece is on loan, and can travel back to its owner.'
+    ],
+    prompt: 'If a costume could keep one memory of a concert, what would it keep?'
+  }
+];
+
+var FOLLOWUP = [
+  { ic: '\u25a4', t: 'Read \u00b7 6 min', s: 'The full Hong Kong Pop 60+ story \u2014 1,000 objects, 1945 to the 2000s' },
+  { ic: '\u25cd', t: 'Watch \u00b7 online tour', s: 'The museum\u0027s own highlight tour of the exhibition' },
+  { ic: '\u27f3', t: 'Come back \u00b7 next trail', s: 'A Man Beyond the Ordinary: Bruce Lee' },
+  { ic: '\u2197', t: 'Bring someone', s: 'Send this trail to the person you came with' }
+];
+
+/* =========================================================
+   状态
+   ========================================================= */
+var state = {
+  view: 'home',
+  obj: 0,
+  visited: {},
+  notes: {},
+  emailed: false,
+  flow: false,
+  scanResult: null
+};
+
+try {
+  var saved = JSON.parse(localStorage.getItem('hkct_v2') || '{}');
+  if (saved.visited) state.visited = saved.visited;
+  if (saved.notes) state.notes = saved.notes;
+} catch (e) {}
+
+function persist() {
+  try {
+    localStorage.setItem('hkct_v2', JSON.stringify({ visited: state.visited, notes: state.notes }));
+  } catch (e) {}
+}
+
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function visitedCount() {
+  return OBJECTS.filter(function (o) { return state.visited[o.id]; }).length;
+}
+
+/* =========================================================
+   插画（原创矢量，非馆藏照片）
+   ========================================================= */
+function artTV() {
+  return '<svg viewBox="0 0 392 250" role="img" aria-label="Television set illustration">' +
+    '<defs>' +
+      '<linearGradient id="tw" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0%" stop-color="#5b3a22"/><stop offset="55%" stop-color="#42291a"/><stop offset="100%" stop-color="#2b1a11"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="sc" x1="0" y1="0" x2="1" y2="1">' +
+        '<stop offset="0%" stop-color="#28414c"/><stop offset="100%" stop-color="#101d24"/>' +
+      '</linearGradient>' +
+    '</defs>' +
+    '<rect width="392" height="250" fill="#0d1013"/>' +
+    '<circle cx="196" cy="120" r="130" fill="#1a2026" opacity=".5"/>' +
+    '<path d="M150 206 L128 240" stroke="#6d5535" stroke-width="7" stroke-linecap="round"/>' +
+    '<path d="M242 206 L264 240" stroke="#6d5535" stroke-width="7" stroke-linecap="round"/>' +
+    '<rect x="122" y="236" width="12" height="7" rx="2" fill="#b08d4e"/>' +
+    '<rect x="258" y="236" width="12" height="7" rx="2" fill="#b08d4e"/>' +
+    '<rect x="66" y="62" width="260" height="142" rx="7" fill="url(#tw)" stroke="#7a5334" stroke-width="1.5"/>' +
+    '<rect x="76" y="72" width="196" height="122" rx="4" fill="#1c140e"/>' +
+    '<rect x="82" y="78" width="184" height="110" rx="10" fill="url(#sc)"/>' +
+    '<ellipse cx="174" cy="133" rx="70" ry="46" fill="#4f7c8c" opacity=".18"/>' +
+    '<rect x="82" y="78" width="184" height="110" rx="10" fill="none" stroke="#0a0f12" stroke-width="3"/>' +
+    '<rect x="280" y="72" width="38" height="122" rx="3" fill="#3a2417"/>' +
+    '<circle cx="299" cy="96" r="9" fill="#c9b189" stroke="#8a6f43" stroke-width="1.4"/>' +
+    '<circle cx="299" cy="122" r="9" fill="#c9b189" stroke="#8a6f43" stroke-width="1.4"/>' +
+    '<path d="M283 142h32M283 150h32M283 158h32" stroke="#7d6242" stroke-width="2"/>' +
+    '<rect x="283" y="168" width="32" height="16" rx="2" fill="#241610"/>' +
+    '<text x="299" y="188" text-anchor="middle" font-family="Noto Sans SC, sans-serif" font-size="6" fill="#a68556" letter-spacing="1">SOLID STATE</text>' +
+  '</svg>';
+}
+
+function artGuitar() {
+  var stickers = [
+    [140, 196, 24, 12, -18, '#e8e2d2', '#c0392b'],
+    [186, 210, 26, 11, 8, '#f0c94a', '#7a4d10'],
+    [156, 168, 20, 20, 0, '#e05a4a', '#ffffff'],
+    [205, 178, 22, 13, -12, '#2b6a5c', '#e8f1ed'],
+    [168, 226, 20, 10, -4, '#ffffff', '#4a5158'],
+    [214, 200, 16, 16, 14, '#8fb7d6', '#112233'],
+    [146, 214, 10, 10, 0, '#1a1a1a', '#e8e2d2']
+  ].map(function (s) {
+    return '<g transform="rotate(' + s[4] + ' ' + (s[0] + s[2] / 2) + ' ' + (s[1] + s[3] / 2) + ')">' +
+      '<rect x="' + s[0] + '" y="' + s[1] + '" width="' + s[2] + '" height="' + s[3] + '" rx="2" fill="' + s[5] + '" stroke="' + s[6] + '" stroke-width=".6" opacity=".92"/></g>';
+  }).join('');
+
+  return '<svg viewBox="0 0 392 250" role="img" aria-label="Acoustic guitar illustration">' +
+    '<defs>' +
+      '<linearGradient id="gd" x1="0" y1="0" x2="1" y2="1">' +
+        '<stop offset="0%" stop-color="#c98a4e"/><stop offset="55%" stop-color="#a4642f"/><stop offset="100%" stop-color="#7b451e"/>' +
+      '</linearGradient>' +
+      '<radialGradient id="gl" cx="50%" cy="20%" r="80%">' +
+        '<stop offset="0%" stop-color="#2a3138" stop-opacity=".9"/><stop offset="100%" stop-color="#0d1013" stop-opacity="0"/>' +
+      '</radialGradient>' +
+    '</defs>' +
+    '<rect width="392" height="250" fill="#0d1013"/>' +
+    '<rect width="392" height="250" fill="url(#gl)"/>' +
+    '<circle cx="176" cy="146" r="33" fill="url(#gd)"/><circle cx="184" cy="194" r="43" fill="url(#gd)"/>' +
+    '<rect x="156" y="130" width="54" height="72" fill="url(#gd)"/>' +
+    '<circle cx="176" cy="146" r="33" fill="none" stroke="#61381a" stroke-width="1.2"/>' +
+    '<circle cx="184" cy="194" r="43" fill="none" stroke="#61381a" stroke-width="1.2"/>' +
+    '<circle cx="180" cy="166" r="14" fill="#140c07"/>' +
+    '<circle cx="180" cy="166" r="14" fill="none" stroke="#c9a97a" stroke-width="1"/>' +
+    '<rect x="170" y="66" width="19" height="86" fill="#4a2f1c"/>' +
+    '<rect x="165" y="42" width="29" height="27" rx="4" fill="#2f1c10" stroke="#7b512c" stroke-width="1.2"/>' +
+    '<circle cx="170" cy="50" r="3" fill="#c9b189"/><circle cx="170" cy="60" r="3" fill="#c9b189"/><circle cx="170" cy="70" r="3" fill="#c9b189"/>' +
+    '<circle cx="189" cy="50" r="3" fill="#c9b189"/><circle cx="189" cy="60" r="3" fill="#c9b189"/><circle cx="189" cy="70" r="3" fill="#c9b189"/>' +
+    '<g stroke="#d8cfc0" stroke-width=".55" opacity=".8">' +
+      '<path d="M172 70 L176 206"/><path d="M175 70 L179 208"/><path d="M178 70 L182 208"/>' +
+      '<path d="M181 70 L185 206"/><path d="M184 70 L188 204"/><path d="M187 70 L191 202"/>' +
+    '</g>' +
+    '<rect x="163" y="112" width="9" height="7" rx="1.5" fill="#20140c"/>' +
+    stickers +
+  '</svg>';
+}
+
+function artCostume() {
+  return '<svg viewBox="0 0 392 250" role="img" aria-label="Stage costume illustration">' +
+    '<defs>' +
+      '<linearGradient id="rd" x1="0" y1="0" x2="1" y2="1">' +
+        '<stop offset="0%" stop-color="#d64b38"/><stop offset="48%" stop-color="#b0281d"/><stop offset="100%" stop-color="#6e150f"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="rd2" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0%" stop-color="#a3231a"/><stop offset="100%" stop-color="#5c110c"/>' +
+      '</linearGradient>' +
+    '</defs>' +
+    '<rect width="392" height="250" fill="#0d1013"/>' +
+    '<ellipse cx="196" cy="128" rx="140" ry="120" fill="#1b1416" opacity=".55"/>' +
+    '<path d="M148 40 L184 40 L186 60 L146 60 Z" fill="#1a1a1a"/>' +
+    '<path d="M146 58 C120 70 104 96 98 130 C92 164 88 200 84 232 L214 232 C210 196 206 160 200 128 C194 94 176 68 186 58 Z" fill="url(#rd2)"/>' +
+    '<path d="M152 60 L156 148 L164 232 L136 232 L136 150 L140 62 Z" fill="url(#rd)"/>' +
+    '<path d="M186 60 L198 148 L204 232 L176 232 L172 150 L180 60 Z" fill="url(#rd)"/>' +
+    '<path d="M152 60 L167 96 L186 60 L167 74 Z" fill="#141414"/>' +
+    '<rect x="167" y="96" width="14" height="34" fill="#141414"/>' +
+    '<g stroke="#d8b46a" stroke-width=".9" opacity=".6" fill="none">' +
+      '<path d="M152 62 L156 148 L164 230"/>' +
+      '<path d="M186 62 L198 148 L204 230"/>' +
+      '<path d="M100 132 C96 168 92 202 88 230"/>' +
+    '</g>' +
+    '<rect x="146" y="152" width="58" height="7" fill="#1a1a1a" opacity=".8"/>' +
+    '<rect x="160" y="152" width="14" height="7" fill="#d8b46a" opacity=".85"/>' +
+    '<path d="M214 232 C232 214 244 190 246 164" fill="none" stroke="#6e150f" stroke-width="10" stroke-linecap="round" opacity=".85"/>' +
+    '<path d="M84 232 C70 236 60 240 52 246" fill="none" stroke="#5c110c" stroke-width="8" stroke-linecap="round"/>' +
+    '<rect x="40" y="238" width="312" height="1.5" fill="#2a2f35"/>' +
+  '</svg>';
+}
+
+function art(kind) {
+  if (kind === 'tv') return artTV();
+  if (kind === 'guitar') return artGuitar();
+  return artCostume();
+}
+
+/* =========================================================
+   顶栏 / Tabbar
+   ========================================================= */
+var TITLES = {
+  home: 'Hong Kong Culture Trail',
+  trail: 'Trail 01',
+  object: 'Stop',
+  scan: 'In the gallery',
+  after: 'After your visit'
+};
+
+function renderTopbar() {
+  var t = TITLES[state.view] || '';
+  if (state.view === 'object') { t = OBJECTS[state.obj].code + ' \u00b7 Stop ' + (state.obj + 1) + ' of 3'; }
+  var back = state.view !== 'home'
+    ? '<button class="backbtn" data-act="back" aria-label="Back">' +
+        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>' +
+      '</button>'
+    : '';
+  document.getElementById('topbar').innerHTML = back +
+    '<span class="tlabel">' + esc(t) + '</span>' +
+    '<button class="flowbtn ' + (state.flow ? 'on' : '') + '" data-act="flow">Flow</button>';
+}
+
+var TABS = [
+  { id: 'home', label: 'Trail', icon: '<path d="M4 19c0-6 16-6 16-14"/><circle cx="4" cy="19" r="1.6"/><circle cx="20" cy="5" r="1.6"/>' },
+  { id: 'scan', label: 'Scan', icon: '<path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3"/><path d="M4 12h16"/>' },
+  { id: 'after', label: 'My trail', icon: '<path d="M6 4h9l4 4v12H6z"/><path d="M9 12h7M9 16h5"/>' }
+];
+
+function renderTabbar() {
+  var html = TABS.map(function (t) {
+    var active = (t.id === state.view) || (t.id === 'home' && (state.view === 'trail' || state.view === 'object'));
+    return '<button data-act="tab" data-tab="' + t.id + '" class="' + (active ? 'active' : '') + '">' +
+      '<svg viewBox="0 0 24 24">' + t.icon + '</svg><span>' + t.label + '</span></button>';
+  }).join('');
+  document.getElementById('tabbar').innerHTML = html;
+}
+
+/* =========================================================
+   视图
+   ========================================================= */
+function viewHome() {
+  return '<div class="view">' +
+    '<span class="flow-ribbon">Before the visit</span>' +
+    '<div class="hero">' +
+      '<span class="glow"></span><span class="glow2"></span><span class="tube"></span>' +
+      '<p class="eyebrow">Hong Kong Heritage Museum<br>\u9999\u6e2f\u6587\u5316\u535a\u7269\u9928 \u00b7 Sha Tin</p>' +
+      '<h1>Hong Kong Culture Trail<em>\u9999\u6e2f\u6587\u5316\u5f91</em></h1>' +
+      '<p>One exhibition, three objects. A route that starts at home, continues in the gallery, and keeps going after you leave.</p>' +
+      '<button class="btn" data-act="go" data-to="trail">Start the trail &nbsp;\u2192</button>' +
+    '</div>' +
+
+    '<div class="flowstrip">' +
+      '<div class="flowcell"><b>Before</b><span>Pick a trail, read one story, carry a question in</span></div>' +
+      '<div class="flowcell"><b>During</b><span>Scan the label, look closer, answer on the spot</span></div>' +
+      '<div class="flowcell"><b>After</b><span>Keep your notes, continue the thread</span></div>' +
+    '</div>' +
+
+    '<p class="eyebrow">Choose a trail</p>' +
+
+    '<button class="trailcard" data-act="go" data-to="trail">' +
+      '<span class="bar"></span>' +
+      '<span class="badge-live">On now</span>' +
+      '<span class="num">TRAIL 01</span>' +
+      '<h3>Hong Kong Pop 60+</h3>' +
+      '<span class="zh">\u77a7\u6f6e\u9999\u6e2f60+</span>' +
+      '<span class="meta"><span>3 stops</span><span>\u00b7</span><span>45 min</span><span>\u00b7</span><span>1/F</span></span>' +
+    '</button>' +
+
+    '<button class="trailcard locked" data-act="soon">' +
+      '<span class="bar"></span>' +
+      '<span class="badge-soon">Next</span>' +
+      '<span class="num">TRAIL 02</span>' +
+      '<h3>A Man Beyond the Ordinary: Bruce Lee</h3>' +
+      '<span class="zh">\u6b66 \u00b7 \u85dd \u00b7 \u4eba\u751f</span>' +
+      '<span class="meta"><span>3 stops</span><span>\u00b7</span><span>35 min</span><span>\u00b7</span><span>Gallery 2</span></span>' +
+    '</button>' +
+
+    '<button class="trailcard locked" data-act="soon">' +
+      '<span class="bar"></span>' +
+      '<span class="badge-soon">Next</span>' +
+      '<span class="num">TRAIL 03</span>' +
+      '<h3>Cantonese Opera Heritage Hall</h3>' +
+      '<span class="zh">\u7cb5\u5287\u6587\u7269\u9928</span>' +
+      '<span class="meta"><span>3 stops</span><span>\u00b7</span><span>40 min</span><span>\u00b7</span><span>Gallery 3</span></span>' +
+    '</button>' +
+
+    '<a class="linkrow" href="' + EXPO.listing + '" target="_blank" rel="noopener">' +
+      '<span class="lt"><b>All current exhibitions</b><span>hk.heritage.museum</span></span>' +
+      '<span class="arr">\u2197</span>' +
+    '</a>' +
+
+    '<div class="divider"></div>' +
+    '<p class="eyebrow">Plan the visit</p>' +
+    '<div class="card">' +
+      '<div class="kv"><b>Where</b><span>1 Man Lam Road, Sha Tin \u2014 6 min from Che Kung Temple MTR, Exit A</span></div>' +
+      '<div class="kv"><b>When</b><span>Mon, Wed\u2013Fri 10\u201318; Sat, Sun &amp; public holidays 10\u201319; closed Tuesdays</span></div>' +
+      '<div class="kv"><b>Cost</b><span>Free admission to the permanent galleries</span></div>' +
+    '</div>' +
+    '<a class="linkrow" href="' + EXPO.faq + '" target="_blank" rel="noopener">' +
+      '<span class="lt"><b>Opening hours &amp; location</b><span>Official museum page</span></span>' +
+      '<span class="arr">\u2197</span>' +
+    '</a>' +
+  '</div>';
+}
+
+function viewTrail() {
+  var stops = OBJECTS.map(function (o, i) {
+    var done = !!state.visited[o.id];
+    return '<button class="stop ' + (done ? 'done' : '') + '" data-act="obj" data-i="' + i + '">' +
+      '<span class="n">' + (done ? '\u2713' : (i + 1)) + '</span>' +
+      '<span class="txt"><b>' + esc(o.en) + '</b>' +
+        '<span class="sub">' + esc(o.code) + ' \u00b7 ' + esc(o.date) + ' \u00b7 ' + o.len + '</span></span>' +
+      '<span class="chev">\u203a</span>' +
+    '</button>';
+  }).join('');
+
+  var n = visitedCount();
+  var pct = Math.round(n / OBJECTS.length * 100);
+
+  return '<div class="view">' +
+    '<span class="flow-ribbon">Before the visit</span>' +
+    '<p class="eyebrow">Trail 01 \u00b7 on display now</p>' +
+    '<h1>Hong Kong Pop 60+</h1>' +
+    '<p class="titlezh">\u77a7\u6f6e\u9999\u6e2f60+</p>' +
+    '<p class="lede">Three objects from the permanent exhibition, in the order that tells the story: the set in the living room, the guitar in the bedroom, the costume on the stage.</p>' +
+    '<div class="chips">' +
+      '<span class="chip">3 stops</span>' +
+      '<span class="chip jade">Free</span>' +
+      '<span class="chip">1/F Permanent Gallery</span>' +
+    '</div>' +
+
+    '<div class="progress"><span class="track"><span class="fill" style="width:' + pct + '%"></span></span>' +
+      '<span class="lbl">' + n + ' / 3 opened</span></div>' +
+
+    stops +
+
+    '<div class="divider"></div>' +
+    '<h3>How it works on site</h3>' +
+    '<p>Each object has a label with a QR code. Scan it and the story opens here \u2014 same page, no download, no login. Answer the question at each stop; your answers collect at the end.</p>' +
+    '<button class="btn" data-act="obj" data-i="0">Start with stop 1 &nbsp;\u2192</button>' +
+
+    '<div style="height:14px"></div>' +
+    '<a class="linkrow" href="' + EXPO.url + '" target="_blank" rel="noopener">' +
+      '<span class="lt"><b>Hong Kong Pop 60+ \u00b7 exhibition page</b><span>1,000+ objects, 1945 to the early 2000s</span></span>' +
+      '<span class="arr">\u2197</span>' +
+    '</a>' +
+    '<p class="small">The museum rotates objects from time to time \u2014 check the exhibition page before you travel.</p>' +
+  '</div>';
+}
+
+function viewObject() {
+  var o = OBJECTS[state.obj];
+  var i = state.obj;
+  var note = state.notes[o.id] || '';
+
+  var notice = o.notice.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+
+  var savedBlock = note
+    ? '<div class="savednote">' + esc(note) + '</div>'
+    : '<textarea id="ans" placeholder="Type a sentence \u2014 it stays with your trail."></textarea>' +
+      '<button class="btn sm red" data-act="save" data-id="' + o.id + '" style="width:100%">Save my answer</button>';
+
+  var prev = i > 0 ? '<button class="btn ghost" data-act="obj" data-i="' + (i - 1) + '">\u2190 Previous</button>' : '';
+  var next = i < OBJECTS.length - 1
+    ? '<button class="btn" data-act="obj" data-i="' + (i + 1) + '">Next stop \u2192</button>'
+    : '<button class="btn" data-act="go" data-to="after">See my trail \u2192</button>';
+
+  return '<div class="view" style="padding-top:0">' +
+    '<span class="flow-ribbon">During the visit</span>' +
+    '<div class="art">' + art(o.art) +
+      '<span class="artcap">Illustration \u00b7 ' + esc(o.code) + '</span>' +
+    '</div>' +
+    '<p class="eyebrow">' + esc(o.code) + ' \u00b7 ' + esc(EXPO.name) + ' \u00b7 1/F</p>' +
+    '<h1 style="font-size:23px">' + esc(o.en) + '</h1>' +
+    '<p class="titlezh">' + esc(o.zh) + '</p>' +
+    '<div class="chips">' +
+      '<span class="chip">' + esc(o.date) + '</span>' +
+      '<span class="chip">On display</span>' +
+    '</div>' +
+    '<p class="caption">' + esc(o.credit) + '</p>' +
+    '<p>' + esc(o.story) + '</p>' +
+
+    '<div class="audio" data-act="play">' +
+      '<span class="play">\u25b6</span>' +
+      '<span class="wave">' +
+        '<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>' +
+      '</span>' +
+      '<span class="time">' + o.len + '</span>' +
+    '</div>' +
+
+    '<p class="eyebrow">Three things to notice</p>' +
+    '<ul class="notice">' + notice + '</ul>' +
+
+    '<div class="prompt">' +
+      '<span class="q">' + esc(o.prompt) + '</span>' +
+      savedBlock +
+    '</div>' +
+
+    '<a class="linkrow" href="' + EXPO.url + '" target="_blank" rel="noopener">' +
+      '<span class="lt"><b>Object record &amp; exhibition page</b><span>hk.heritage.museum</span></span>' +
+      '<span class="arr">\u2197</span>' +
+    '</a>' +
+
+    '<div class="pager">' + prev + next + '</div>' +
+  '</div>';
+}
+
+function viewScan() {
+  var result = '';
+  if (state.scanResult !== null) {
+    var o = OBJECTS[state.scanResult];
+    result = '<div class="result">' +
+        '<span class="tick">\u2713</span>' +
+        '<span class="rt"><b>' + esc(o.code) + ' \u00b7 ' + esc(o.en) + '</b><span>' + esc(EXPO.gallery) + '</span></span>' +
+      '</div>' +
+      '<button class="btn" data-act="obj" data-i="' + state.scanResult + '">Open the story \u2192</button>';
+  }
+
+  return '<div class="view">' +
+    '<span class="flow-ribbon">During the visit</span>' +
+    '<h1 style="font-size:23px">Scan the label</h1>' +
+    '<p class="lede">Stand at a stop and point your camera at the QR label beside the object. No app needed \u2014 the page is already open.</p>' +
+
+    '<div class="scanner">' +
+      '<span class="grain"></span>' +
+      '<span class="corner tl"></span><span class="corner tr"></span>' +
+      '<span class="corner bl"></span><span class="corner br"></span>' +
+      '<span class="qrbox">' + (state.scanResult !== null ? 'detected' : 'point at the label') + '</span>' +
+      '<span class="scanline"></span>' +
+    '</div>' +
+
+    result +
+
+    (state.scanResult === null
+      ? '<button class="btn" data-act="doscan">Simulate a scan</button>'
+      : '<button class="btn ghost sm" data-act="rescan" style="width:100%">Scan another label</button>') +
+
+    '<div class="divider"></div>' +
+    '<h3>Or type the code</h3>' +
+    '<p class="small">Every label prints a short code under the QR, for phones without a camera.</p>' +
+    '<div class="codeform">' +
+      '<input id="code" placeholder="HM-02" maxlength="6" autocomplete="off">' +
+      '<button class="btn sm" data-act="code">Find</button>' +
+    '</div>' +
+    '<p class="small">Codes on this trail: HM-01, HM-02, HM-03.</p>' +
+  '</div>';
+}
+
+function viewAfter() {
+  var n = visitedCount();
+  var pct = Math.round(n / OBJECTS.length * 100);
+
+  var notes = OBJECTS.filter(function (o) { return state.notes[o.id]; }).map(function (o) {
+    return '<div class="note"><b>' + esc(o.code) + ' \u00b7 ' + esc(o.en) + '</b><span>' + esc(state.notes[o.id]) + '</span></div>';
+  }).join('');
+
+  var follow = FOLLOWUP.map(function (f) {
+    return '<div class="follow" data-act="follow">' +
+      '<span class="ic">' + f.ic + '</span>' +
+      '<span class="ft"><b>' + esc(f.t) + '</b><span>' + esc(f.s) + '</span></span>' +
+      '<span style="color:#c3b9a6">\u203a</span>' +
+    '</div>';
+  }).join('');
+
+  var emailBlock = state.emailed
+    ? '<div class="savednote">Sent. The link stays live for 30 days, so the trail is still here when you get home.</div>'
+    : '<div class="emailbox">' +
+        '<input id="mail" type="email" placeholder="your@email.com" autocomplete="off">' +
+        '<button class="btn sm" data-act="email">Send</button>' +
+      '</div>' +
+      '<p class="small">One email, one link. No account, no newsletter.</p>';
+
+  return '<div class="view">' +
+    '<span class="flow-ribbon">After the visit</span>' +
+    '<p class="eyebrow">Saved to this device</p>' +
+    '<h1 style="font-size:25px">Your trail</h1>' +
+
+    '<div class="ringwrap">' +
+      '<div class="ring" style="--p:' + pct + '%"><div class="inner"><b>' + n + '/3</b><span>opened</span></div></div>' +
+      '<div style="flex:1"><p style="margin:0 0 4px;font-size:13px;color:#333a41"><b>' +
+        (n === 3 ? 'You walked the whole route.' : n === 0 ? 'Nothing opened yet.' : 'Two more stops to go.') +
+        '</b></p>' +
+        '<p class="small" style="margin:0">' + (n > 0 ? 'Your answers are below. Nothing is uploaded anywhere.' : 'Stories open when you scan a label or tap a stop.') + '</p>' +
+      '</div>' +
+    '</div>' +
+
+    (notes ? '<p class="eyebrow">What you wrote</p><div class="mynotes">' + notes + '</div>' : '') +
+
+    '<div class="divider"></div>' +
+    '<p class="eyebrow">Keep the thread</p>' +
+    '<p class="small" style="margin-bottom:12px">Three ways to carry on \u2014 chosen from what you actually opened, not a generic newsletter.</p>' +
+    follow +
+    '<a class="linkrow" href="' + EXPO.url + '" target="_blank" rel="noopener" style="margin-top:4px">' +
+      '<span class="lt"><b>Hong Kong Pop 60+ online</b><span>Exhibition page &amp; highlight tour</span></span>' +
+      '<span class="arr">\u2197</span>' +
+    '</a>' +
+
+    '<div class="divider"></div>' +
+    '<p class="eyebrow">Take it home</p>' +
+    emailBlock +
+  '</div>';
+}
+
+/* =========================================================
+   渲染
+   ========================================================= */
+var VIEWS = {
+  home: viewHome,
+  trail: viewTrail,
+  object: viewObject,
+  scan: viewScan,
+  after: viewAfter
+};
+
+function render(keepScroll) {
+  var v = VIEWS[state.view] || viewHome;
+  var main = document.getElementById('view');
+  main.innerHTML = v();
+  document.getElementById('device').classList.toggle('flowon', state.flow);
+  renderTopbar();
+  renderTabbar();
+  if (!keepScroll) main.scrollTop = 0;
+}
+
+/* =========================================================
+   交互
+   ========================================================= */
+var toastTimer = null;
+function toast(msg) {
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2100);
+}
+
+document.addEventListener('click', function (e) {
+  var el = e.target.closest('[data-act]');
+  if (!el) return;
+  var act = el.getAttribute('data-act');
+
+  if (act === 'go') { state.view = el.getAttribute('data-to'); render(); return; }
+  if (act === 'tab') { state.view = el.getAttribute('data-tab'); render(); return; }
+
+  if (act === 'obj') {
+    var i = parseInt(el.getAttribute('data-i'), 10);
+    state.obj = i;
+    state.visited[OBJECTS[i].id] = true;
+    persist();
+    state.view = 'object';
+    render();
+    return;
+  }
+  if (act === 'back') {
+    state.view = (state.view === 'object') ? 'trail' : 'home';
+    render();
+    return;
+  }
+  if (act === 'flow') {
+    state.flow = !state.flow;
+    document.getElementById('device').classList.toggle('flowon', state.flow);
+    renderTopbar();
+    return;
+  }
+  if (act === 'save') {
+    var ta = document.getElementById('ans');
+    var val = ta ? ta.value.trim() : '';
+    if (!val) { toast('Write a sentence first'); return; }
+    state.notes[el.getAttribute('data-id')] = val;
+    persist();
+    render(true);
+    toast('Saved to your trail');
+    return;
+  }
+  if (act === 'play') {
+    el.classList.toggle('playing');
+    var p = el.querySelector('.play');
+    p.textContent = el.classList.contains('playing') ? '\u275a\u275a' : '\u25b6';
+    if (el.classList.contains('playing')) toast('Audio guide \u00b7 no sound file in prototype');
+    return;
+  }
+  if (act === 'doscan') {
+    el.textContent = 'Scanning\u2026';
+    setTimeout(function () { state.scanResult = 1; render(); toast('HM-02 detected'); }, 900);
+    return;
+  }
+  if (act === 'rescan') { state.scanResult = null; render(); return; }
+  if (act === 'code') {
+    var input = document.getElementById('code');
+    var v = (input.value || '').trim().toUpperCase();
+    var idx = -1;
+    for (var k = 0; k < OBJECTS.length; k++) { if (OBJECTS[k].code === v) idx = k; }
+    if (idx < 0) { toast('No stop with that code'); return; }
+    state.obj = idx;
+    state.visited[OBJECTS[idx].id] = true;
+    persist();
+    state.scanResult = null;
+    state.view = 'object';
+    render();
+    return;
+  }
+  if (act === 'email') {
+    var m = document.getElementById('mail');
+    var mv = m ? m.value.trim() : '';
+    if (!mv || mv.indexOf('@') < 0) { toast('Enter an email address'); return; }
+    state.emailed = true;
+    render(true);
+    toast('Link sent (demo)');
+    return;
+  }
+  if (act === 'follow') { toast('Opens in the full build'); return; }
+  if (act === 'soon') { toast('Trails 02 and 03 come after the pilot'); return; }
+});
+
+render();
+</script>
+</body>
+</html>
